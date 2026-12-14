@@ -1,0 +1,12 @@
+{
+  "name": "saarthi-ai-sales-agent",
+  "version": "1.0.0",
+  "description": "End-to-end AI sales agent for Physics Wallah — FDE Assignment 2026-27",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "test:ui": "node tests/ui-test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "devDependencies": { "jsdom": "^25.0.0" },
+  "license": "MIT"
+}

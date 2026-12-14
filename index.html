@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saarthi — AI Sales Agent for Physics Wallah (FDE Assignment)</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <h1>Saarthi <span>AI Sales Agent</span></h1>
+      <p>Physics Wallah · JEE / NEET / Foundation · FDE Assignment 2026–27</p>
+    </div>
+  </div>
+  <div class="head-controls">
+    <label class="toggle"><input type="checkbox" id="apiFailToggle"> Simulate API / model failure</label>
+    <label class="toggle"><input type="checkbox" id="voiceToggle"> Speak replies</label>
+    <span id="engineBadge" class="badge ok">Local engine · online</span>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="chat" class="active">Agent Chat</button>
+  <button data-tab="pipeline">Pipeline (CRM)</button>
+  <button data-tab="dashboard">Dashboard</button>
+  <button data-tab="followups">Autonomous Follow-ups</button>
+  <button data-tab="reports">Reports</button>
+  <button data-tab="evaluation">Evaluation</button>
+  <button data-tab="catalog">Catalog / Admin</button>
+</nav>
+
+<main>
+  <!-- ============ CHAT ============ -->
+  <section id="tab-chat" class="tab active">
+    <aside class="panel" id="leadPanel">
+      <h2>Leads <button id="newLeadBtn" class="small">+ New lead</button></h2>
+      <div id="leadList"></div>
+      <h2 style="margin-top:18px">Mandatory demo scenarios</h2>
+      <div id="scenarioBtns"></div>
+      <p class="hint">Each button loads a fresh synthetic lead and sends the scenario message, exactly as in the demo script.</p>
+    </aside>
+
+    <div class="panel chat-panel">
+      <div id="chatHead"></div>
+      <div id="chatLog"></div>
+      <div id="quickReplies"></div>
+      <form id="chatForm">
+        <button type="button" id="micBtn" title="Speak (speech-to-text)">🎙</button>
+        <input id="chatInput" placeholder="Type as the customer… e.g. Class 11 JEE fees kitni hai?" autocomplete="off">
+        <button type="submit" class="primary">Send</button>
+      </form>
+    </div>
+
+    <aside class="panel" id="inspector">
+      <h2>Lead intelligence</h2>
+      <div id="leadProfile"></div>
+      <h2 style="margin-top:18px">Last agent decision</h2>
+      <div id="decisionBox"><p class="hint">Send a message to see intent, confidence, sentiment, score and actions.</p></div>
+      <h2 style="margin-top:18px">Action log</h2>
+      <div id="actionLog"></div>
+    </aside>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section id="tab-pipeline" class="tab">
+    <div class="panel">
+      <h2>Sales pipeline <span class="hint">— click a lead to open the conversation</span></h2>
+      <div id="kanban"></div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section id="tab-dashboard" class="tab">
+    <div id="kpiRow"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Sales funnel</h2><div id="funnelChart"></div></div>
+      <div class="panel"><h2>Top objections</h2><div id="objectionChart"></div></div>
+      <div class="panel"><h2>Product demand</h2><div id="productChart"></div></div>
+      <div class="panel"><h2>Insights &amp; recommended actions</h2><div id="insightBox"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ FOLLOW-UPS ============ -->
+  <section id="tab-followups" class="tab">
+    <div class="panel">
+      <h2>Autonomous follow-up engine</h2>
+      <p class="hint">The engine decides <b>who</b> to follow up, <b>when</b>, on <b>which channel</b>, with <b>what context</b> — and when to stop.
+      Rules: opt-out = never contact · max 3 touches · stage-based timing · hot leads first. Simulated clock: <b id="clockLabel"></b></p>
+      <div class="row">
+        <button id="runFollowBtn" class="primary">Run follow-up engine now</button>
+        <button id="advanceDayBtn">Advance clock +1 day</button>
+      </div>
+      <div id="followTable"></div>
+      <h2 style="margin-top:18px">Sent follow-ups (simulated)</h2>
+      <div id="sentLog"><p class="hint">Nothing sent yet this session.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ REPORTS ============ -->
+  <section id="tab-reports" class="tab">
+    <div class="panel">
+      <h2>Automated daily management report</h2>
+      <p class="hint">Generated from live lead data — funnel, objections, product demand, lost reasons, AI performance, insights and lead-level summaries. In production this is emailed to management every morning; here you can generate and download it.</p>
+      <div class="row">
+        <button id="genReportBtn" class="primary">Generate report</button>
+        <button id="dlReportBtn">Download .md</button>
+      </div>
+      <pre id="reportPre">Click “Generate report”.</pre>
+    </div>
+  </section>
+
+  <!-- ============ EVALUATION ============ -->
+  <section id="tab-evaluation" class="tab">
+    <div class="panel">
+      <h2>AI evaluation framework — live run</h2>
+      <p class="hint">28 labelled conversation cases + 5 follow-up policy checks, run against the real engine in your browser right now (same suite as <code>node tests/run-tests.js</code>). Measures intent accuracy, task completion, price-grounding (hallucination) rate and latency.</p>
+      <div class="row"><button id="runEvalBtn" class="primary">Run evaluation</button><span id="evalSummary"></span></div>
+      <div id="evalTable"></div>
+    </div>
+  </section>
+
+  <!-- ============ CATALOG ============ -->
+  <section id="tab-catalog" class="tab">
+    <div class="panel">
+      <h2>Catalog / Admin <span class="hint">— change a price and ask the agent again: it uses the new price instantly (evaluator test)</span></h2>
+      <div id="catalogTable"></div>
+      <h2 style="margin-top:22px">Optional LLM rephrasing (bring your own key)</h2>
+      <p class="hint">The local engine owns policy, pricing and guardrails. If you add a Google Gemini API key, the LLM only rephrases the approved reply; the result is re-checked for ungrounded prices and any failure falls back to the engine reply. Key stays in your browser (localStorage), never sent anywhere except Google.</p>
+      <div class="row">
+        <input id="geminiKey" type="password" placeholder="Gemini API key (optional)" style="flex:1">
+        <button id="saveKeyBtn">Save key</button>
+        <span id="keyStatus" class="hint"></span>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="resetBtn">Reset all demo data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Synthetic demo data only — no real customers contacted. Catalogue prices are indicative and editable. Built for the FDE Assignment 2026–27.</footer>
+
+<script src="js/catalog.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/eval-cases.js"></script>
+<script src="js/llm.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
